@@ -146,6 +146,9 @@ localStorage.getItem = function(key){
   const btnAddList = document.querySelector(SELECTORS.btnAddList);
   const listTpl = document.querySelector(SELECTORS.listTemplate);
   const cardTpl = document.querySelector(SELECTORS.cardTemplate);
+  const searchCards = document.getElementById('searchCards');
+  const filterDue = document.getElementById('filterDue');
+  const boardFeedback = document.getElementById('boardFeedback');
 
   // Auth refs
   const tabLogin = document.querySelector(SELECTORS.tabLogin);
@@ -158,6 +161,10 @@ localStorage.getItem = function(key){
   // Initial wiring
   function init(){
     bindAuth();
+    searchCards.addEventListener('input', filterCards);
+    filterDue.addEventListener('change', filterCards);
+    document.getElementById('exportBoard').addEventListener('click', exportBoard);
+    document.getElementById('importBoard').addEventListener('change', importBoard);
     const current = storage.getCurrent();
     // Always start at login screen. Clear any previous session so the user must log in explicitly.
     if(current){ storage.clearCurrent(); }
@@ -204,6 +211,54 @@ localStorage.getItem = function(key){
     boardEl.innerHTML = '';
     const board = storage.getBoard(user);
     board.forEach(list => renderList(list, user));
+    filterCards();
+  }
+
+  function filterCards(){
+    const cards = [...boardEl.querySelectorAll('.card-item')];
+    let visible = 0;
+    cards.forEach((node) => {
+      const card = {
+        title: node.querySelector('.card-title').textContent,
+        description: node.querySelector('.card-desc').textContent,
+        labels: [...node.querySelectorAll('.chip')].map(chip => chip.textContent),
+        due: node.dataset.due,
+      };
+      node.hidden = !BoardTools.matches(card, searchCards.value, filterDue.value);
+      if (!node.hidden) visible += 1;
+    });
+    boardFeedback.textContent = `${visible} de ${cards.length} tareas`;
+  }
+
+  function exportBoard(){
+    const user = storage.getCurrent();
+    if (!user) return;
+    const data = JSON.stringify({ version: 1, lists: collectBoardFromDOM(user) }, null, 2);
+    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'tablero-kanban.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function importBoard(event){
+    const input = event.currentTarget;
+    const file = input.files[0];
+    const user = storage.getCurrent();
+    try {
+      if (!file || !user) return;
+      if (file.size > 2_000_000) throw new Error('El archivo supera los 2 MB.');
+      const lists = BoardTools.importBoard(JSON.parse(await file.text()));
+      if (!confirm('¿Reemplazar el tablero actual por el del archivo?')) return;
+      storage.saveBoard(user, lists);
+      loadBoard(user);
+      boardFeedback.textContent = 'Tablero importado.';
+    } catch (error) {
+      boardFeedback.textContent = `No se pudo importar el tablero. ${error.message}`;
+    } finally {
+      input.value = '';
+    }
   }
 
   function renderList(list, user){
@@ -243,6 +298,7 @@ localStorage.getItem = function(key){
   function createCardNode(card){
     const node = cardTpl.content.cloneNode(true).querySelector('.card-item');
     node.dataset.id = card.id;
+    node.dataset.due = card.due || '';
     // Title and description
     node.querySelector('.card-title').textContent = card.title || (card.text || 'Sin título');
     node.querySelector('.card-desc').textContent = card.description || '';
@@ -252,7 +308,7 @@ localStorage.getItem = function(key){
     const initials = name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase();
     avatar.textContent = initials;
     // due date
-    if(card.due){ node.querySelector('.card-due').textContent = new Date(card.due).toLocaleDateString(); } else { node.querySelector('.card-due').textContent = ''; }
+    if(card.due){ node.querySelector('.card-due').textContent = new Date(`${card.due}T12:00:00`).toLocaleDateString(); } else { node.querySelector('.card-due').textContent = ''; }
     // labels
     const labelsEl = node.querySelector('.card-labels'); labelsEl.innerHTML = '';
     (card.labels||[]).forEach(l=>{
@@ -269,6 +325,8 @@ localStorage.getItem = function(key){
   }
 
   function wireCardEvents(card){
+    if (card.dataset.wired) return;
+    card.dataset.wired = 'true';
     const content = card.querySelector('.card-content');
     const del = card.querySelector('.del-card');
 
@@ -289,7 +347,7 @@ localStorage.getItem = function(key){
   }
 
   function getDragAfterElement(container, y){
-    const draggableElements = [...container.querySelectorAll('.card-item:not(.dragging)')];
+    const draggableElements = [...container.querySelectorAll('.card-item:not(.dragging):not([hidden])')];
     return draggableElements.reduce((closest, child) => {
       const box = child.getBoundingClientRect(); const offset = y - box.top - box.height/2; if(offset < 0 && offset > closest.offset){ return {offset: offset, element: child}; } else return closest;
     }, {offset: Number.NEGATIVE_INFINITY}).element;
@@ -302,7 +360,7 @@ localStorage.getItem = function(key){
         title: c.querySelector('.card-title').textContent.trim(),
         description: c.querySelector('.card-desc').textContent.trim(),
         labels: Array.from(c.querySelectorAll('.chip')).map(s=>s.textContent.trim()),
-        due: c.querySelector('.card-due').textContent ? new Date(c.querySelector('.card-due').textContent).toISOString().slice(0,10) : ''
+        due: c.dataset.due || ''
       })); return {id:lid, title, cards};
     });
     return out;

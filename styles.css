@@ -51,6 +51,12 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);ba
 .card-item{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:12px;display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(255,255,255,0.03);transition:transform .18s ease,box-shadow .18s ease}
 .card-item:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(2,6,23,0.5)}
 .card-item.dragging{opacity:0.6;transform:scale(0.98)}
+.card-item[hidden]{display:none}
+.board-filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:0 0 16px}
+.board-filters label{display:grid;gap:4px}
+.board-filters input,.board-filters select{padding:.45rem .6rem;border-radius:6px;font:inherit}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.board-controls:focus-within label:has(+ input:focus-visible){outline:2px solid currentColor;outline-offset:2px}
 .card-left{width:44px;flex:0 0 44px}
 .avatar{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700;color:white}
 .card-main{flex:1;min-width:0}

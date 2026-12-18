@@ -46,7 +46,23 @@
           <h1 id="boardTitle">Mi Tablero</h1>
           <div class="board-controls">
             <button id="btnAddList" class="btn outline">+ Añadir lista</button>
+            <button id="exportBoard" class="btn outline" type="button">Exportar</button>
+            <label class="btn outline" for="importBoard">Importar JSON</label>
+            <input id="importBoard" type="file" accept=".json,application/json" class="visually-hidden">
           </div>
+        </div>
+        <div class="board-filters">
+          <label>Buscar tareas y etiquetas <input id="searchCards" type="search"></label>
+          <label>Vencimiento
+            <select id="filterDue">
+              <option value="all">Todos</option>
+              <option value="late">Vencidas</option>
+              <option value="today">Hoy</option>
+              <option value="upcoming">Próximas</option>
+              <option value="none">Sin fecha</option>
+            </select>
+          </label>
+          <output id="boardFeedback" aria-live="polite"></output>
         </div>
 
         <div id="board" class="board" aria-live="polite"></div>
@@ -113,6 +129,7 @@
     <footer class="footer muted">Mini Trello — Frontend only (datos locales)</footer>
   </div>
 
+  <script src="board-tools.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
