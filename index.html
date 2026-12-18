@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini Trello - Frontend</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">Mini<span>Board</span></div>
+      <div class="user-area" id="userArea">
+        <button id="btnLogout" class="btn ghost">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="auth" class="center-card">
+        <div class="card auth-card">
+          <h2>Bienvenido</h2>
+          <div class="tabs">
+            <button id="tabLogin" class="tab active">Iniciar sesión</button>
+            <button id="tabRegister" class="tab">Registrarse</button>
+          </div>
+
+          <form id="loginForm" class="form">
+            <input type="text" id="loginUser" placeholder="Usuario" required />
+            <input type="password" id="loginPass" placeholder="Contraseña" required />
+            <button class="btn primary" type="submit">Entrar</button>
+          </form>
+
+          <form id="registerForm" class="form hidden">
+            <input type="text" id="regUser" placeholder="Usuario" required />
+            <input type="email" id="regEmail" placeholder="Correo" required />
+            <input type="password" id="regPass" placeholder="Contraseña" required />
+            <button class="btn success" type="submit">Crear cuenta</button>
+          </form>
+
+          <p class="muted">Los datos se guardan localmente en tu navegador.</p>
+        </div>
+      </section>
+
+      <section id="boardSection" class="hidden">
+        <div class="board-header">
+          <h1 id="boardTitle">Mi Tablero</h1>
+          <div class="board-controls">
+            <button id="btnAddList" class="btn outline">+ Añadir lista</button>
+          </div>
+        </div>
+
+        <div id="board" class="board" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <section class="privacy-policy">
+      <details>
+        <summary class="muted">Uso ético de datos — Mostrar más</summary>
+        <div class="privacy-card">
+          <h3>Uso ético de datos</h3>
+          <p>
+            Este tablero guarda la información de tus listas de manera local en tu navegador mediante el almacenamiento interno del dispositivo. No enviamos datos a servidores externos ni los compartimos con terceros.
+          </p>
+          <p>
+            Recomendamos anotar solo información necesaria para la organización de tus tareas y abstenerse de registrar datos personales, contraseñas u otros detalles sensibles. Siempre puedes limpiar tus datos eliminando las tarjetas o vaciando la memoria local del navegador.
+          </p>
+          <ul>
+            <li>La sesión se mantiene activa únicamente en este dispositivo.</li>
+            <li>Los datos se eliminan cuando borres tus listas o vacíes el almacenamiento local.</li>
+            <li>Puedes revisar y editar cada tarjeta en cualquier momento.</li>
+            <li>El uso responsable del tablero es clave para mantener tu privacidad.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <template id="listTemplate">
+      <div class="list">
+        <div class="list-header">
+          <h3 class="list-title" contenteditable="true"></h3>
+          <div class="list-actions">
+            <button class="btn small add-task">+ Tarea</button>
+            <button class="btn small danger remove-list">✕</button>
+          </div>
+        </div>
+        <div class="cards"></div>
+      </div>
+    </template>
+
+    <template id="cardTemplate">
+      <div class="card-item" draggable="true">
+        <div class="card-left">
+          <div class="avatar"></div>
+        </div>
+        <div class="card-main">
+          <div class="card-top">
+            <div class="card-title"></div>
+            <div class="card-meta">
+              <span class="card-due"></span>
+            </div>
+          </div>
+          <div class="card-desc muted"></div>
+          <div class="card-labels"></div>
+        </div>
+        <div class="card-actions">
+          <button class="btn tiny danger del-card">✕</button>
+        </div>
+      </div>
+    </template>
+
+    <!-- Modal creado dinámicamente al pedirlo (no existe en el DOM por defecto) -->
+
+    <footer class="footer muted">Mini Trello — Frontend only (datos locales)</footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
