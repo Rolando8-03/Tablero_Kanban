@@ -299,6 +299,8 @@ localStorage.getItem = function(key){
     const node = cardTpl.content.cloneNode(true).querySelector('.card-item');
     node.dataset.id = card.id;
     node.dataset.due = card.due || '';
+    node.tabIndex = 0;
+    node.setAttribute('aria-describedby', 'moveHint');
     // Title and description
     node.querySelector('.card-title').textContent = card.title || (card.text || 'Sin título');
     node.querySelector('.card-desc').textContent = card.description || '';
@@ -334,6 +336,30 @@ localStorage.getItem = function(key){
     card.addEventListener('dragend', ()=>{
       card.classList.remove('dragging'); // save current state
       const user = storage.getCurrent(); storage.saveBoard(user, collectBoardFromDOM(user));
+    });
+    card.addEventListener('keydown', (event) => {
+      if (event.target !== card) return;
+      const user = storage.getCurrent();
+      if (!user) return;
+      const listId = card.closest('.list').dataset.id;
+      if (event.key === 'Enter') {
+        openCardModal({ listId, cardId: card.dataset.id });
+        return;
+      }
+      if (!event.altKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      const lists = collectBoardFromDOM(user);
+      const sourceIndex = lists.findIndex(list => list.id === listId);
+      const destination = lists[sourceIndex + (event.key === 'ArrowLeft' ? -1 : 1)];
+      if (!destination) return;
+      const source = lists[sourceIndex];
+      const cardIndex = source.cards.findIndex(item => item.id === card.dataset.id);
+      if (cardIndex < 0) return;
+      destination.cards.push(...source.cards.splice(cardIndex, 1));
+      storage.saveBoard(user, lists);
+      loadBoard(user);
+      [...boardEl.querySelectorAll('.card-item')].find(node => node.dataset.id === card.dataset.id)?.focus();
+      boardFeedback.textContent = `Tarjeta movida a ${destination.title}.`;
     });
     // open modal when double-clicking the card (avoids accidental opens)
     card.addEventListener('dblclick', (e)=>{
