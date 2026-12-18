@@ -52,6 +52,7 @@ input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);ba
 .card-item:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(2,6,23,0.5)}
 .card-item.dragging{opacity:0.6;transform:scale(0.98)}
 .card-item[hidden]{display:none}
+.modal.hidden{display:none}
 .board-filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:0 0 16px}
 .board-filters label{display:grid;gap:4px}
 .board-filters input,.board-filters select{padding:.45rem .6rem;border-radius:6px;font:inherit}
