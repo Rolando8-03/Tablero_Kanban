@@ -1,6 +1,8 @@
 # 🗂️ Mini Trello — Tablero de tareas con HTML, CSS y JavaScript
 
- [Accede a Mini Trello aquí](https://rolando8-03.github.io/PCD0125_Proyecto_Final_Asignatura)
+**Asignatura:** Plataformas de Colaboración Digital · PCD0125 · Proyecto final
+
+[Accede a Mini Trello aquí](https://rolando8-03.github.io/Tablero_Kanban/)
 
 Repositorio del proyecto Mini Trello, una aplicación web tipo tablero Kanban que permite gestionar tareas por listas usando únicamente frontend y localStorage del navegador. Está pensado como práctica de interfaces web, manipulación del DOM, validaciones básicas y organización de código en equipo.
 
